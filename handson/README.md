@@ -6,7 +6,9 @@
 
 - [`slides/01_lecture.md`](slides/01_lecture.md) — 講義スライド(1時間想定)
 - [`slides/02_handson_guide.md`](slides/02_handson_guide.md) — 実習ガイドスライド(2時間想定)
-- [`scripts/brute_force.py`](scripts/brute_force.py) — Brute Force実習で使う自動化デモスクリプト
+- [`scripts/dvwa_client.py`](scripts/dvwa_client.py) — ログイン・Security Level設定などを共通化した小さなヘルパー
+- [`scripts/brute_force.py`](scripts/brute_force.py) — Stage 1: `admin`を対象にした総当たり攻撃のデモスクリプト
+- [`scripts/enumerate_and_spray.py`](scripts/enumerate_and_spray.py) — Stage 2: Authorisation Bypass(`get_user_data.php`)でユーザー名を洗い出し、Password Sprayingで複数アカウントに広げるデモスクリプト
 - [`scripts/wordlists/rockyou-sample.txt`](scripts/wordlists/rockyou-sample.txt) — rockyou.txt風の代表的なパスワード35件(本物の説明はファイル冒頭のコメント参照)
 
 スライドはいずれも[Marp](https://marp.app/)形式のMarkdownです。
@@ -31,12 +33,21 @@ npx @marp-team/marp-cli slides/02_handson_guide.md -o handson_guide.pdf
 Dockerさえあれば実行できます(DVWAコンテナが `docker compose up -d` で起動している前提)。
 
 ```sh
+# Stage 1: admin を対象にパスワードを総当たり
 docker run --rm \
   --add-host=host.docker.internal:host-gateway \
   -v "$(pwd)/handson/scripts:/scripts" \
   -w /scripts \
   python:3-slim \
   python brute_force.py
+
+# Stage 2: 氏名からユーザー名を推測し、複数アカウントに広げる
+docker run --rm \
+  --add-host=host.docker.internal:host-gateway \
+  -v "$(pwd)/handson/scripts:/scripts" \
+  -w /scripts \
+  python:3-slim \
+  python enumerate_and_spray.py
 ```
 
 - `--add-host=host.docker.internal:host-gateway` は、コンテナからホスト上の
@@ -51,6 +62,10 @@ docker run --rm \
   (本物のrockyou.txtは[SecLists](https://github.com/danielmiessler/SecLists)や
   Kali Linux `/usr/share/wordlists/rockyou.txt.gz` から入手できますが、
   140万行あるため全件試すと時間がかかります)
+- `enumerate_and_spray.py` は5アカウント中3アカウント(`admin`, `gordonb`, `pablo`)
+  しか見つけられません。残り2つ(`1337`, `smithy`)はニックネーム由来で命名規則から
+  外れているためで、これは意図した挙動です(Part 4のSQL Injectionで100%正確な
+  ダンプ方法を扱います)。
 
 ## 想定タイムテーブル
 
