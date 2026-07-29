@@ -140,7 +140,7 @@ docker run --rm \
 `brute_force.py` を実行(`python <スクリプト名>.py` の部分を `python brute_force.py` に):
 
 - ターゲットは `admin` 固定(削除されずに残りがちな、価値の高いデフォルト管理者アカウント)
-- パスワードは `wordlists/rockyou-sample.txt`(rockyou.txt風、35件)を1行ずつ試す
+- パスワードは `wordlists/rockyou-sample.txt`(rockyou.txt風、36件)を1行ずつ試す
   - rockyou.txt: 2009年のRockYou社のSQL Injection被害で流出した実パスワード集。
     ペネトレーションテストの定番辞書
 - 流れ: admin/passwordでログイン → Security LevelをLowに設定 → 総当たり実行
@@ -289,7 +289,29 @@ Part 2のPassword Spraying(命名規則からの推測)では見つけられな�
 
 ---
 
-## 4-3. View Sourceで確認
+## 4-3. スクリプトでハッシュもクラックする
+
+ハッシュのままではログインに使えないので、`sqli_dump.py` で:
+
+1. 上記のUNION SELECTで全アカウントの `user` / `password`(MD5)を取得
+2. Stage 1と同じワードリストでMD5を総当たり(オフラインなのでDB越しの
+   Brute Forceよりずっと高速)
+
+```sh
+docker run --rm \
+  --add-host=host.docker.internal:host-gateway \
+  -v "$(pwd)/handson/scripts:/scripts" \
+  -w /scripts \
+  python:3-slim \
+  python sqli_dump.py
+```
+
+5アカウント全員のパスワードが平文で判明します(`admin`/`smithy`は
+同じハッシュ = 同じパスワードを使い回している、という発見つきです)。
+
+---
+
+## 4-4. View Sourceで確認
 
 Lowレベルのコードを見て、SQL文がどう組み立てられているか確認してください。
 
@@ -301,7 +323,7 @@ Lowレベルのコードを見て、SQL文がどう組み立てられている�
 
 ---
 
-## 4-4. なぜ効いてしまうのか
+## 4-5. なぜ効いてしまうのか
 
 実際に組み立てられているSQLはこうです:
 

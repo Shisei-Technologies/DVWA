@@ -9,7 +9,8 @@
 - [`scripts/dvwa_client.py`](scripts/dvwa_client.py) — ログイン・Security Level設定などを共通化した小さなヘルパー
 - [`scripts/brute_force.py`](scripts/brute_force.py) — Stage 1: `admin`を対象にした総当たり攻撃のデモスクリプト
 - [`scripts/enumerate_and_spray.py`](scripts/enumerate_and_spray.py) — Stage 2: Authorisation Bypass(`get_user_data.php`)でユーザー名を洗い出し、Password Sprayingで複数アカウントに広げるデモスクリプト
-- [`scripts/wordlists/rockyou-sample.txt`](scripts/wordlists/rockyou-sample.txt) — rockyou.txt風の代表的なパスワード35件(本物の説明はファイル冒頭のコメント参照)
+- [`scripts/sqli_dump.py`](scripts/sqli_dump.py) — Part 4: SQL Injection(UNION SELECT)で全ユーザーのログインID・パスワードハッシュを直接ダンプし、ワードリストでクラックするデモスクリプト
+- [`scripts/wordlists/rockyou-sample.txt`](scripts/wordlists/rockyou-sample.txt) — rockyou.txt風の代表的なパスワード36件(本物の説明はファイル冒頭のコメント参照)
 
 スライドはいずれも[Marp](https://marp.app/)形式のMarkdownです。
 
@@ -48,6 +49,14 @@ docker run --rm \
   -w /scripts \
   python:3-slim \
   python enumerate_and_spray.py
+
+# Part 4: SQL Injection (UNION SELECT) で全ユーザーを直接ダンプ+クラック
+docker run --rm \
+  --add-host=host.docker.internal:host-gateway \
+  -v "$(pwd)/handson/scripts:/scripts" \
+  -w /scripts \
+  python:3-slim \
+  python sqli_dump.py
 ```
 
 - `--add-host=host.docker.internal:host-gateway` は、コンテナからホスト上の
@@ -56,7 +65,7 @@ docker run --rm \
   常につけておくと環境差を気にせず済みます。
 - ローカルにPython 3が入っていれば、`python3 scripts/brute_force.py`
   (スクリプト内のURLを `http://127.0.0.1:4280` に書き換えて)でも直接実行できます。
-- デフォルトでは同梱の `wordlists/rockyou-sample.txt`(35件)を使いますが、
+- デフォルトでは同梱の `wordlists/rockyou-sample.txt`(36件)を使いますが、
   第1引数に別のワードリストファイルを渡せば差し替えられます:
   `python brute_force.py /path/to/rockyou.txt`
   (本物のrockyou.txtは[SecLists](https://github.com/danielmiessler/SecLists)や
@@ -64,8 +73,11 @@ docker run --rm \
   140万行あるため全件試すと時間がかかります)
 - `enumerate_and_spray.py` は5アカウント中3アカウント(`admin`, `gordonb`, `pablo`)
   しか見つけられません。残り2つ(`1337`, `smithy`)はニックネーム由来で命名規則から
-  外れているためで、これは意図した挙動です(Part 4のSQL Injectionで100%正確な
-  ダンプ方法を扱います)。
+  外れているためで、これは意図した挙動です。
+- `sqli_dump.py` はSQL Injection(UNION SELECT)で5アカウント全員の
+  ログインIDとパスワードハッシュを直接ダンプし、同じワードリストでMD5を
+  クラックして平文パスワードまで特定します。`enumerate_and_spray.py` が
+  見つけられなかった `1337` / `smithy` も含め、100%正確に判明します。
 
 ## 想定タイムテーブル
 
