@@ -1,0 +1,52 @@
+# rockyou.txt風サンプルワードリスト
+#
+# rockyou.txt とは:
+#   2009年、SNS向けアプリ提供会社 RockYou 社がSQL Injectionによって侵害され、
+#   約3,200万件のユーザーパスワードが平文のまま流出した。この流出データから
+#   作られたパスワード辞書が "rockyou.txt" と呼ばれ、以来ペネトレーションテストや
+#   パスワード監査で世界的に最も使われる定番ワードリストになっている。
+#   Kali Linuxには標準で /usr/share/wordlists/rockyou.txt.gz として同梱されている。
+#
+# 本物のrockyou.txtは1,400万行・130MB超あり、1件ずつHTTPリクエストを送る
+# 今回のデモ方式では試すだけで数時間〜数十時間かかってしまう。
+# そこで、実際の漏洩パスワード頻度分析で常に上位に現れる代表的なパスワードを
+# 抜粋してこのサンプルを作成した(下に行くほど出現頻度が下がる想定の並び)。
+#
+# もっと本格的に試したい人は、Kali LinuxやSecLists
+# (https://github.com/danielmiessler/SecLists) から本物のrockyou.txtを取得し、
+# このファイルと同じ形式(1行1パスワード)で差し替えれば同じスクリプトで使える。
+123456
+123456789
+qwerty
+password
+12345
+qwerty123
+1q2w3e
+12345678
+111111
+1234567890
+1234567
+123123
+1q2w3e4r5t
+iloveyou
+1234
+abc123
+qwertyuiop
+dragon
+monkey
+letmein
+baseball
+football
+shadow
+superman
+master
+666666
+sunshine
+princess
+trustno1
+welcome
+admin123
+p@ssw0rd
+changeme
+qazwsx
+000000

@@ -7,6 +7,7 @@
 - [`slides/01_lecture.md`](slides/01_lecture.md) — 講義スライド(1時間想定)
 - [`slides/02_handson_guide.md`](slides/02_handson_guide.md) — 実習ガイドスライド(2時間想定)
 - [`scripts/brute_force.py`](scripts/brute_force.py) — Brute Force実習で使う自動化デモスクリプト
+- [`scripts/wordlists/rockyou-sample.txt`](scripts/wordlists/rockyou-sample.txt) — rockyou.txt風の代表的なパスワード35件(本物の説明はファイル冒頭のコメント参照)
 
 スライドはいずれも[Marp](https://marp.app/)形式のMarkdownです。
 
@@ -44,6 +45,12 @@ docker run --rm \
   常につけておくと環境差を気にせず済みます。
 - ローカルにPython 3が入っていれば、`python3 scripts/brute_force.py`
   (スクリプト内のURLを `http://127.0.0.1:4280` に書き換えて)でも直接実行できます。
+- デフォルトでは同梱の `wordlists/rockyou-sample.txt`(35件)を使いますが、
+  第1引数に別のワードリストファイルを渡せば差し替えられます:
+  `python brute_force.py /path/to/rockyou.txt`
+  (本物のrockyou.txtは[SecLists](https://github.com/danielmiessler/SecLists)や
+  Kali Linux `/usr/share/wordlists/rockyou.txt.gz` から入手できますが、
+  140万行あるため全件試すと時間がかかります)
 
 ## 想定タイムテーブル
 

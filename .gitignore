@@ -11,6 +11,7 @@ config/config.inc.php
 
 # Used by pytest
 tests/__pycache__/
+__pycache__/
 
 # Don't include any uploaded images
 hackable/uploads/*
