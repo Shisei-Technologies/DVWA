@@ -6,8 +6,9 @@
 
 - [`slides/01_lecture.md`](slides/01_lecture.md) — 講義スライド(1時間想定)
 - [`slides/02_handson_guide.md`](slides/02_handson_guide.md) — 実習ガイドスライド(2時間想定)
+- [`scripts/brute_force.py`](scripts/brute_force.py) — Brute Force実習で使う自動化デモスクリプト
 
-いずれも[Marp](https://marp.app/)形式のMarkdownです。
+スライドはいずれも[Marp](https://marp.app/)形式のMarkdownです。
 
 ## スライドの見方 / 出力方法
 
@@ -22,6 +23,27 @@
 npx @marp-team/marp-cli slides/01_lecture.md -o lecture.pdf
 npx @marp-team/marp-cli slides/02_handson_guide.md -o handson_guide.pdf
 ```
+
+## Brute Forceデモスクリプトの実行方法
+
+標準ライブラリのみで書かれているため、参加者のPCにPythonが入っていなくても
+Dockerさえあれば実行できます(DVWAコンテナが `docker compose up -d` で起動している前提)。
+
+```sh
+docker run --rm \
+  --add-host=host.docker.internal:host-gateway \
+  -v "$(pwd)/handson/scripts:/scripts" \
+  -w /scripts \
+  python:3-slim \
+  python brute_force.py
+```
+
+- `--add-host=host.docker.internal:host-gateway` は、コンテナからホスト上の
+  DVWA(`127.0.0.1:4280`)へ到達するためのおまじないです。Docker Desktop
+  (Mac/Windows)では無くても動きますが、Linux上のDocker Engineでは必須なので
+  常につけておくと環境差を気にせず済みます。
+- ローカルにPython 3が入っていれば、`python3 scripts/brute_force.py`
+  (スクリプト内のURLを `http://127.0.0.1:4280` に書き換えて)でも直接実行できます。
 
 ## 想定タイムテーブル
 
