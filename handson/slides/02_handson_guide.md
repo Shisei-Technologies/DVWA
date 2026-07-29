@@ -104,10 +104,26 @@ docker compose ps
 
 ---
 
-## Brute Forceは2段階で考える
+## この章の流れ
 
-- **Stage 1**: ユーザーIDを固定し、パスワードだけを総当たりする
-- **Stage 2**: そのユーザーID自体も、実はこのDVWAから調べられる
+- **Stage 1**: パスワードを総当たりする(Brute Force本体)
+- **Stage 2**: そもそも「ユーザーID」をどう特定するか(別の脆弱性 Authorisation Bypass)
+
+---
+
+## スクリプトの実行方法(共通)
+
+Stage 1・2とも、Dockerの公式Pythonイメージでそのまま実行できます
+(参加者のPCにPythonが無くてもOK):
+
+```sh
+docker run --rm \
+  --add-host=host.docker.internal:host-gateway \
+  -v "$(pwd)/handson/scripts:/scripts" \
+  -w /scripts \
+  python:3-slim \
+  python <スクリプト名>.py
+```
 
 ---
 
@@ -121,21 +137,13 @@ docker compose ps
 
 ## 2-2. スクリプトで自動化する(Stage 1)
 
-`handson/scripts/brute_force.py`:
+`brute_force.py` を実行(`python <スクリプト名>.py` の部分を `python brute_force.py` に):
 
-- ターゲットは `admin` 固定(削除されずに残りがちな、価値の高いデフォルト管理者アカウントのため)
-- パスワードは `wordlists/rockyou-sample.txt` を1行ずつ試す
-  - **rockyou.txt**: 2009年のRockYou社のSQL Injection被害で流出した実パスワード集で、ペネトレーションテストの定番辞書。今回はその代表例35件を抜粋
-- admin/passwordでログイン → Security LevelをLowに設定 → 総当たり実行、という流れ
-
-```sh
-docker run --rm \
-  --add-host=host.docker.internal:host-gateway \
-  -v "$(pwd)/handson/scripts:/scripts" \
-  -w /scripts \
-  python:3-slim \
-  python brute_force.py
-```
+- ターゲットは `admin` 固定(削除されずに残りがちな、価値の高いデフォルト管理者アカウント)
+- パスワードは `wordlists/rockyou-sample.txt`(rockyou.txt風、35件)を1行ずつ試す
+  - rockyou.txt: 2009年のRockYou社のSQL Injection被害で流出した実パスワード集。
+    ペネトレーションテストの定番辞書
+- 流れ: admin/passwordでログイン → Security LevelをLowに設定 → 総当たり実行
 
 > 発展: 第1引数に別ファイルを渡せば、本物のrockyou.txt([SecLists](https://github.com/danielmiessler/SecLists)等)にも差し替え可能
 
@@ -172,23 +180,15 @@ docker run --rm \
 
 ## 2-5. get_user_data.phpでユーザー名を洗い出す
 
-- `vulnerabilities/authbypass/get_user_data.php` は、本来admin専用のはずの
-  「全利用者の氏名一覧を返すAPI」だが、Low/Mediumでは権限チェックが無く誰でも呼べる
+`enumerate_and_spray.py` を実行(`python <スクリプト名>.py` の部分を `python enumerate_and_spray.py` に):
+
+- `get_user_data.php` は本来admin専用のはずの「全利用者の氏名一覧を返すAPI」だが、
+  Low/Mediumでは権限チェックが無く誰でも呼べる
 - 氏名から命名規則(頭文字+苗字など)でログインIDを推測し、
   少数のパスワードを全員に試す(**Password Spraying**)
-
-```sh
-docker run --rm \
-  --add-host=host.docker.internal:host-gateway \
-  -v "$(pwd)/handson/scripts:/scripts" \
-  -w /scripts \
-  python:3-slim \
-  python enumerate_and_spray.py
-```
-
-5アカウント中3アカウント(`admin`, `gordonb`, `pablo`)を発見できます。
-残り2つ(`1337`, `smithy`)はニックネーム由来で命名規則から外れるため未発見 —
-この限界を超える方法はPart 4のSQL Injectionで扱います(`users`テーブルを直接ダンプ)。
+- 結果: 5アカウント中3つ(`admin`, `gordonb`, `pablo`)を発見。残り2つ
+  (`1337`, `smithy`)はニックネーム由来で命名規則から外れるため未発見
+  → この限界を超える方法はPart 4のSQL Injectionで扱います
 
 ---
 
