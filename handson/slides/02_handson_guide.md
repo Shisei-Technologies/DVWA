@@ -182,17 +182,25 @@ docker run --rm \
 
 `enumerate_and_spray.py` を実行(`python <スクリプト名>.py` の部分を `python enumerate_and_spray.py` に):
 
-- `get_user_data.php` は本来admin専用のはずの「全利用者の氏名一覧を返すAPI」だが、
-  Low/Mediumでは権限チェックが無く誰でも呼べる
+- `get_user_data.php` は本来admin専用のはずの「全利用者の氏名一覧API」だが、
+  Low/Mediumでは誰でも呼べる
 - 氏名から命名規則(頭文字+苗字など)でログインIDを推測し、
   少数のパスワードを全員に試す(**Password Spraying**)
-- 結果: 5アカウント中3つ(`admin`, `gordonb`, `pablo`)を発見。残り2つ
-  (`1337`, `smithy`)はニックネーム由来で命名規則から外れるため未発見
-  → この限界を超える方法はPart 4のSQL Injectionで扱います
 
 ---
 
-## 2-6. 実務ではどうするか
+## 2-6. 結果を確認する
+
+5アカウント中3つ(`admin`, `gordonb`, `pablo`)を発見できます。
+
+残り2つ(`1337`, `smithy`)はニックネーム由来で命名規則から外れるため未発見です。
+
+→ この限界を超える方法は、Part 4のSQL Injectionで扱います
+(`users`テーブルを直接ダンプすれば100%正確に取れます)。
+
+---
+
+## 2-7. 実務ではどうするか
 
 - **Burp Suite**(Community Edition)の `Intruder` 機能
 - **Hydra** などのCLI総当たりツール
